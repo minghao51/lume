@@ -8,6 +8,7 @@ dependencies = [
     "pydantic>=2.0",
     "torch>=2.0",
     "transformers>=4.30",
+    "accelerate>=0.20",
     "spacy>=3.0",
     "numpy>=1.24",
     "tomli>=2.0; python_version<'3.11'",
@@ -33,3 +34,10 @@ target-version = "py310"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "pytest-cov>=7.0.0",
+    "ruff>=0.15.7",
+]
