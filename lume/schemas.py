@@ -14,6 +14,7 @@ class DetectorResult(BaseModel):
     confidence: float
     raw_values: dict[str, Any]
     explanation: str | None = None
+    token_heatmap: list[TokenLogProbs] | None = None
 
 class Classification(Enum):
     HUMAN = "human"
