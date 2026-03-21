@@ -70,7 +70,7 @@ low_cpu_mem_usage = true
 
 # Primary scorer (main model for detection)
 [scorers.primary]
-model_path = "meta-llama/Meta-Llama-3-8B"
+model_path = "Qwen/Qwen3.5-2B"  # Latest 2026 Qwen 3.5 series
 device = "auto"
 precision = "fp16"
 max_length = 8192
@@ -79,28 +79,28 @@ weight = 1.0
 # Observer scorer (for Binoculars detector)
 # Should be a different model family from primary
 [scorers.observer]
-model_path = "mistralai/Mistral-7B-Instruct-v0.3"
-device = "auto"
-precision = "fp16"
-max_length = 8192
-weight = 1.0
-
-
-# Ultra-small scorer configuration (for edge/mobile devices)
-# Use for on-device AI, Raspberry Pi, or resource-constrained environments
-# These models (0.5B-1B) require only 1-2GB RAM but still provide good detection
-[scorers.ultra_small]
-model_path = "Qwen/Qwen2.5-0.5B-Instruct"  # or "Qwen/Qwen3-0.6B" for latest 2026
+model_path = "HuggingFaceTB/SmolLM2-135M-Instruct"  # Ultra-small for fast testing
 device = "auto"
 precision = "fp16"
 max_length = 4096
 weight = 1.0
 
 
+# Ultra-small scorer configuration (for edge/mobile devices)
+# Use for on-device AI, Raspberry Pi, or resource-constrained environments
+# These models (0.1B-1B) require only 400MB-2GB RAM but still provide good detection
+[scorers.ultra_small]
+model_path = "HuggingFaceTB/SmolLM2-135M-Instruct"  # Fastest testing, extreme edge AI
+device = "auto"
+precision = "fp16"
+max_length = 2048
+weight = 1.0
+
+
 # Small scorer configuration (balanced performance/resources)
 # Recommended for most use cases - excellent performance with 4-8GB VRAM
 [scorers.small]
-model_path = "Qwen/Qwen2.5-3B-Instruct"  # or "microsoft/Phi-3.5-mini-instruct"
+model_path = "Qwen/Qwen3.5-0.8B"  # Qwen 3.5 small series (2026)
 device = "auto"
 precision = "fp16"
 max_length = 8192

@@ -208,15 +208,16 @@ orch = LumeOrchestrator.from_config("config.toml")
 
 ## 🤖 Model Recommendations
 
-**Ultra-Small Models (0.5B - 1B) - Edge AI & Mobile**
+**Ultra-Small Models (0.1B - 1B) - Edge AI & Mobile**
 
 Perfect for on-device AI, Raspberry Pi, and resource-constrained environments:
 
 | Model | Parameters | VRAM (4-bit) | Use Case | HuggingFace ID |
 |-------|-----------|--------------|----------|-----------------|
-| **Qwen 2.5-0.5B** | 0.5B | ~1GB | Best ultra-small performance | `Qwen/Qwen2.5-0.5B-Instruct` |
-| **Qwen 3-0.6B** | 0.6B | ~1.2GB | Latest 2026, exceptional quality | `Qwen/Qwen3-0.6B` |
-| **SmolLM2-135M** | 0.135B | ~400MB | Extreme edge (IoT, mobile) | `HuggingFaceTB/SmolLM2-135M-Instruct` |
+| **SmolLM2-135M** | 0.135B | ~400MB | **Fastest testing**, extreme edge (IoT, mobile) | `HuggingFaceTB/SmolLM2-135M-Instruct` |
+| **Qwen 3.5-0.8B** | 0.8B | ~600MB | Latest 2026, native vision-language | `Qwen/Qwen3.5-0.8B` |
+| **Qwen 3.5-2B** | 2B | ~1.5GB | Latest 2026, excellent detection accuracy | `Qwen/Qwen3.5-2B` |
+| **Qwen 2.5-0.5B** | 0.5B | ~1GB | Legacy ultra-small performance | `Qwen/Qwen2.5-0.5B-Instruct` |
 | **SmolLM2-360M** | 0.36B | ~800MB | Balanced efficiency/performance | `HuggingFaceTB/SmolLM2-360M-Instruct` |
 | **Llama 3.2-1B** | 1B | ~1GB | Meta's edge AI specialist | `meta-llama/Llama-3.2-1B-Instruct` |
 
@@ -226,6 +227,7 @@ Ideal for production use with excellent performance and reasonable resource requ
 
 | Model | Parameters | VRAM (4-bit) | Strengths | HuggingFace ID |
 |-------|-----------|--------------|----------|-----------------|
+| **Qwen 3.5-3B** | 3B (activated) | ~2GB | **Latest 2026**, sparse MoE efficiency | `Qwen/Qwen3.5-35B-A3B` |
 | **Qwen 2.5-3B** | 3B | ~2GB | **Best coding/math**, MMLU 68% | `Qwen/Qwen2.5-3B-Instruct` |
 | **Phi-3.5-mini** | 3.8B | ~2.5GB | Windows integration, fast | `microsoft/Phi-3.5-mini-instruct` |
 | **Llama 3.2-3B** | 3B | ~2GB | 128K context, great reasoning | `meta-llama/Llama-3.2-3B-Instruct` |
@@ -253,13 +255,28 @@ For CPU inference or minimal VRAM:
 
 **Recommended Pairings for BinocularsDetector:**
 
-- **Primary**: `Qwen/Qwen2.5-3B-Instruct` (Alibaba)
-- **Observer**: `meta-llama/Llama-3.2-3B-Instruct` (Meta)
-- **Alternative**: `microsoft/Phi-3.5-mini-instruct` + `google/gemma-2-2b-it`
+- **Primary**: `Qwen/Qwen3.5-2B` (Alibaba, latest 2026)
+- **Observer**: `HuggingFaceTB/SmolLM2-135M-Instruct` (Fastest testing)
+- **Alternative**: `Qwen/Qwen3.5-0.8B` + `HuggingFaceTB/SmolLM2-360M-Instruct`
 
 **Why Modern Models Matter:**
 
 AI text detection relies on comparing text statistics against what modern LLMs generate. Older models like gpt2 (2019) don't produce text similar to GPT-4, Claude, or modern LLMs, leading to poor detection accuracy. Always use models from **2024+** for production use.
+
+**Qwen 3.5 Series (2026):**
+
+The **Qwen 3.5** series, released February 2026, represents the state-of-the-art in native vision-language models:
+
+- **Hybrid Architecture**: Combines Gated Delta Networks (linear attention) with sparse Mixture-of-Experts for high inference efficiency
+- **Massive Context**: Native 262,144 token context window, extensible to 1,010,000 tokens
+- **Model Variants**:
+  - **Qwen3.5-397B-A17B**: 397B total, 17B activated (sparse MoE)
+  - **Qwen3.5-122B-A10B**: 122B total, 10B activated (sparse MoE)
+  - **Qwen3.5-35B-A3B**: 35B total, 3B activated (sparse MoE)
+  - **Qwen3.5-27B**: 27B dense model
+  - **Qwen3.5 Small Series**: 9B, 4B, 2B, 0.8B (all dense)
+- **Performance**: The 27B model outperforms GPT-5-mini on VideoMME, MathVision, and OmniDocBench
+- **Multilingual**: Support for 201 languages and dialects
 
 **For Testing Only:**
 
@@ -268,9 +285,9 @@ AI text detection relies on comparing text statistics against what modern LLMs g
 
 **Quick Start Recommendations:**
 
-- **Minimal resources** (4GB RAM): Use Qwen 2.5-0.5B or SmolLM2-360M
-- **Good balance** (8GB RAM): Use Qwen 2.5-3B or Phi-3.5-mini
-- **Best accuracy** (16GB+ RAM): Use Llama 3.1-8B or Mistral 7B v0.3
+- **Minimal resources** (4GB RAM): Use SmolLM2-135M or Qwen 3.5-0.8B
+- **Good balance** (8GB RAM): Use Qwen 3.5-2B or Qwen 2.5-3B
+- **Best accuracy** (16GB+ RAM): Use Qwen 3.5-27B or Llama 3.1-8B
 
 ## 📚 Documentation
 
