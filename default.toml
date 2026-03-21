@@ -1,0 +1,395 @@
+# Lume Default Configuration
+# ==========================
+# This file contains the default configuration for Lume.
+# Users can override these settings in ~/.config/lume/config.toml
+# or programmatically via the API.
+
+# -----------------------------------------------------------------------------
+# Orchestrator Settings
+# -----------------------------------------------------------------------------
+[orchestrator]
+# Ensemble strategy: weighted_average, max_confidence, majority_vote,
+# meta_learner, conservative, aggressive
+ensemble_strategy = "weighted_average"
+
+# Run detectors in parallel for faster processing
+parallel_detectors = true
+
+# Maximum workers for parallel execution (0 = auto-detect)
+max_workers = 0
+
+# Timeout for entire analysis in seconds
+timeout_seconds = 300.0
+
+# Minimum text length for analysis (characters)
+min_text_length = 50
+
+# Default device for inference: auto, cuda, cpu, mps
+default_device = "auto"
+
+# Cache directory for models and results (empty = system default)
+cache_dir = ""
+
+# Logging level: DEBUG, INFO, WARNING, ERROR
+log_level = "INFO"
+
+# Enable Rich-based terminal output
+rich_output = true
+
+
+# -----------------------------------------------------------------------------
+# Scorers Configuration
+# -----------------------------------------------------------------------------
+
+# Default scorer settings (used when no scorer is specified)
+[scorers.default]
+# Model path (HuggingFace ID or local path)
+model_path = "meta-llama/Meta-Llama-3-8B"
+
+# Device: auto, cuda, cuda:0, cuda:1, cpu, mps
+device = "auto"
+
+# Precision: fp32, fp16, bf16, int8, int4
+precision = "fp16"
+
+# Maximum context length
+max_length = 4096
+
+# Trust remote code from HuggingFace repos
+trust_remote_code = false
+
+# Use flash attention (faster, less memory)
+use_flash_attention = true
+
+# Use torch.compile for optimization
+torch_compile = false
+
+# Lower CPU memory usage during loading
+low_cpu_mem_usage = true
+
+
+# Primary scorer (main model for detection)
+[scorers.primary]
+model_path = "meta-llama/Meta-Llama-3-8B"
+device = "auto"
+precision = "fp16"
+max_length = 8192
+weight = 1.0
+
+# Observer scorer (for Binoculars detector)
+# Should be a different model family from primary
+[scorers.observer]
+model_path = "mistralai/Mistral-7B-v0.1"
+device = "auto"
+precision = "fp16"
+max_length = 8192
+weight = 1.0
+
+
+# Quantized scorer configuration (for memory-constrained environments)
+[scorers.quantized]
+# Path to GGUF model file
+model_path = "models/llama-3-8b-q4_k_m.gguf"
+n_ctx = 8192
+n_gpu_layers = -1  # -1 for all layers on GPU, 0 for CPU only
+n_batch = 512
+n_threads = 0   # 0 = auto-detect
+
+
+# vLLM scorer configuration (for high-throughput scenarios)
+[scorers.vllm]
+model_path = "meta-llama/Meta-Llama-3-8B"
+tensor_parallel_size = 1
+gpu_memory_utilization = 0.9
+max_model_len = 8192
+enforce_eager = false
+
+
+# -----------------------------------------------------------------------------
+# Detectors Configuration
+# -----------------------------------------------------------------------------
+
+# Perplexity Detector
+[detectors.perplexity]
+enabled = true
+weight = 0.25
+min_text_length = 50
+
+# Perplexity threshold (0 = auto-calibrate)
+perplexity_threshold = 0
+
+# Score normalization: minmax, zscore, sigmoid
+normalization_method = "sigmoid"
+
+# Auto-calibrate threshold on first run
+auto_calibrate = false
+
+
+# Burstiness Detector
+[detectors.burstiness]
+enabled = true
+weight = 0.20
+min_text_length = 100
+
+# Window settings
+window_size = 100
+stride = 50
+
+# Burstiness threshold (0 = auto-detect)
+burstiness_threshold = 0
+cv_threshold = 0.2
+
+# Score method: cv, range, percentile
+score_method = "cv"
+
+
+# Entropy Detector
+[detectors.entropy]
+enabled = true
+weight = 0.20
+min_text_length = 50
+
+# Compute full probability distribution (more accurate, slower)
+compute_full_distribution = true
+
+# Top-k tokens for entropy approximation (if not full distribution)
+top_k_for_entropy = 100
+
+# Thresholds
+entropy_threshold = 0
+uniformity_threshold = 0.15
+
+# Spike detection
+spike_detection = true
+spike_threshold_std = 2.0
+
+# Window for local entropy analysis
+window_size = 50
+
+
+# Binoculars Detector
+[detectors.binoculars]
+enabled = true
+weight = 0.35
+min_text_length = 100
+
+# Required scorers (must match scorer names above)
+primary_scorer = "primary"
+observer_scorer = "observer"
+
+# Detection mode: low-fpr, balanced, high-accuracy, aggressive
+mode = "low-fpr"
+
+# Pre-calibrated thresholds (do not modify unless you know what you're doing)
+low_fpr_threshold = 0.85
+balanced_threshold = 0.90
+high_accuracy_threshold = 0.92
+aggressive_threshold = 0.95
+
+# Sigmoid steepness for score mapping
+sigmoid_steepness = 10.0
+
+
+# Structural Detector
+[detectors.structural]
+enabled = true
+weight = 0.15
+min_text_length = 100
+
+# Features to compute
+features = [
+    "sentence_length_variance",
+    "syntax_depth_variance",
+    "clause_complexity",
+    "paragraph_transition",
+    "punctuation_variance",
+    "vocabulary_richness",
+    "pos_distribution",
+]
+
+# Sentence tokenizer: nltk, spacy, simple
+sentence_tokenizer = "spacy"
+
+# spaCy model for NLP analysis
+spacy_model = "en_core_web_sm"
+
+# Custom feature weights (empty = equal weights)
+feature_weights = []
+
+# Thresholds
+sentence_length_cv_threshold = 0.3
+ttr_threshold = 0.4
+
+
+# Classifier Detector (optional)
+[detectors.classifier]
+enabled = false
+weight = 0.30
+min_text_length = 50
+
+# Pre-trained classifier model
+model_path = "Hello-SimpleAI/chatgpt-detector-roberta"
+
+# Inference settings
+batch_size = 32
+device = "auto"
+
+# Label mapping
+human_label = "Human"
+ai_label = "AI"
+
+# Probability calibration: none, platt, isotonic
+calibration_method = "none"
+
+
+# -----------------------------------------------------------------------------
+# Analysis Settings
+# -----------------------------------------------------------------------------
+
+[analysis]
+# Return token-level heatmap
+return_heatmap = true
+
+# Return sentence-level analysis
+return_sentence_analysis = true
+
+# Return paragraph-level analysis
+return_paragraph_analysis = true
+
+# Return human-readable explanation
+return_explanation = true
+
+# Token heatmap settings
+heatmap_max_tokens = 500
+heatmap_highlight_threshold = 0.7
+
+# Sentence analysis settings
+sentence_min_tokens = 5
+
+# Explanation settings
+explanation_max_key_findings = 5
+explanation_max_recommendations = 3
+
+
+# -----------------------------------------------------------------------------
+# Output Settings
+# -----------------------------------------------------------------------------
+
+[output]
+# Default output format: json, dict, markdown
+default_format = "json"
+
+# Include raw detector outputs in result
+include_raw_outputs = false
+
+# Include processing times
+include_timing = true
+
+# Include model metadata
+include_metadata = true
+
+# Pretty-print JSON output
+pretty_print = true
+
+
+# -----------------------------------------------------------------------------
+# Caching Settings
+# -----------------------------------------------------------------------------
+
+[caching]
+# Enable result caching
+enabled = true
+
+# Cache directory (empty = use default temp directory)
+cache_dir = ""
+
+# Time-to-live in seconds (default: 24 hours)
+ttl_seconds = 86400
+
+# Maximum cache size in MB
+max_size_mb = 1000
+
+# Cache key includes model version
+include_model_version = true
+
+
+# -----------------------------------------------------------------------------
+# Performance Settings
+# -----------------------------------------------------------------------------
+
+[performance]
+# Batch size for batch processing
+batch_size = 32
+
+# Number of concurrent requests (for batch processing)
+max_concurrent = 4
+
+# Prefetch next batch
+prefetch = true
+
+# Use mixed precision inference
+mixed_precision = true
+
+# Gradient checkpointing (for large models)
+gradient_checkpointing = false
+
+
+# -----------------------------------------------------------------------------
+# Logging Settings
+# -----------------------------------------------------------------------------
+
+[logging]
+# Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+level = "INFO"
+
+# Log format
+format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Log to file
+log_to_file = false
+
+# Log file path
+log_file = "lume.log"
+
+# Log rotation
+max_file_size_mb = 10
+backup_count = 5
+
+
+# -----------------------------------------------------------------------------
+# Experimental Settings
+# -----------------------------------------------------------------------------
+
+[experimental]
+# Enable experimental features
+enabled = false
+
+# Watermark detection (experimental)
+watermark_detection = false
+
+# Adversarial robustness mode
+adversarial_robustness = false
+
+# Multi-language support
+multi_language = false
+
+# Supported languages (if multi_language is true)
+languages = ["en"]
+
+
+# -----------------------------------------------------------------------------
+# Development Settings
+# -----------------------------------------------------------------------------
+
+[development]
+# Debug mode
+debug = false
+
+# Profile performance
+profile = false
+
+# Validate schemas on every operation
+validate_schemas = true
+
+# Raise exceptions on warnings (for testing)
+strict_mode = false

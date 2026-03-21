@@ -4,6 +4,7 @@ import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from lume.base import BaseDetector, BaseScorer
 from lume.schemas import LumeResult, Classification, ConfidenceInterval, DetectorResult, TokenLogProbs
+from lume.config import load_config, create_scorers_from_config, create_detectors_from_config
 
 class LumeOrchestrator:
     HUMAN_THRESHOLD = 0.3
@@ -20,6 +21,13 @@ class LumeOrchestrator:
         self.detectors = detectors
         self.scorers = scorers
         self.parallel = parallel
+
+    @classmethod
+    def from_config(cls, config_path: str | None = None, parallel: bool = True) -> "LumeOrchestrator":
+        config = load_config(config_path)
+        scorers = create_scorers_from_config(config)
+        detectors = create_detectors_from_config(config, scorers)
+        return cls(detectors=detectors, scorers=scorers, parallel=parallel)
 
     def analyze(self, text: str) -> LumeResult:
         start_time = time.time()
