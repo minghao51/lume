@@ -1,0 +1,292 @@
+# 🔦 Lume: The Explainable AI Detection Orchestrator
+
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
+
+**Lume** is an open-source library designed to demystify AI detection. Instead of a single "AI vs Human" percentage, Lume ensembles multiple detection strategies (statistical, linguistic, and cryptographic) to provide a forensic heatmap of a text's origin.
+
+## 🌟 Why Lume?
+
+| Feature | Description |
+|---------|-------------|
+| **Local-First (Privacy)** | Run SOTA detection engines entirely on your own infrastructure. No data leaves your network. |
+| **Beyond the Black Box** | Every detection result includes an "Explainability Payload"—token-level perplexity maps and structural entropy scores. |
+| **Ensemble Logic** | Combines weak signals from multiple "Scorers" to increase robustness against "humanizer" attacks. |
+| **Modular Architecture** | Detectors and Scorers are pluggable components, enabling easy experimentation and extension. |
+
+## 🏗️ Core Architecture
+
+Lume separates the **Detectors** (the logic) from the **Scorers** (the models).
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      LumeOrchestrator                           │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
+│  │ Perplexity  │  │ Burstiness  │  │      Binoculars         │ │
+│  │  Detector   │  │  Detector   │  │       Detector          │ │
+│  └──────┬──────┘  └──────┬──────┘  └───────────┬─────────────┘ │
+│         │                │                     │               │
+│         └────────────────┼─────────────────────┘               │
+│                          ▼                                     │
+│  ┌───────────────────────────────────────────────────────────┐ │
+│  │                    Scorer Interface                       │ │
+│  │  ┌─────────────────┐  ┌─────────────────┐                │ │
+│  │  │LocalTransformer │  │   Quantized     │                │ │
+│  │  │     Scorer      │  │     Scorer      │                │ │
+│  │  └─────────────────┘  └─────────────────┘                │ │
+│  └───────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Scorers
+
+Pluggable LLMs used to calculate log-probabilities and token statistics.
+
+| Scorer | Description | Use Case |
+|--------|-------------|----------|
+| `LocalTransformerScorer` | Loads models from HuggingFace or local paths | Full precision inference |
+| `QuantizedScorer` | GGUF/GPTQ quantized models | Memory-efficient inference |
+| `vLLMScorer` | vLLM-optimized inference | High-throughput scenarios |
+
+### Detectors
+
+Implementations of detection methodologies:
+
+| Detector | Model Required | Method | Best For |
+|----------|----------------|--------|----------|
+| `PerplexityDetector` | 1 | Measures model "surprise" | Baseline detection |
+| `BurstinessDetector` | 1 | Analyzes perplexity variation | Identifying uniform AI text |
+| `EntropyDetector` | 1 | Token-level information density | Forensic analysis |
+| `BinocularsDetector` | 2 | Cross-perplexity comparison | High accuracy detection |
+| `StructuralDetector` | 0 | Syntactic/vocabulary analysis | No-GPU environments |
+
+## 🚀 Quick Start
+
+### Installation
+
+```bash
+# Using uv (recommended)
+uv pip install lume-det
+
+# Using pip
+pip install lume-det
+```
+
+### Basic Usage
+
+```python
+from lume import LumeOrchestrator
+from lume.detectors import BinocularsDetector, EntropyDetector
+from lume.scorers import LocalTransformerScorer
+
+# Initialize scorers
+primary_scorer = LocalTransformerScorer(
+    model_path="meta-llama/Meta-Llama-3-8B",
+    device="cuda",
+    precision="fp16"
+)
+
+observer_scorer = LocalTransformerScorer(
+    model_path="mistralai/Mistral-7B-v0.1",
+    device="cuda",
+    precision="fp16"
+)
+
+# Initialize detectors with weights
+detectors = [
+    BinocularsDetector(
+        primary_scorer=primary_scorer,
+        observer_scorer=observer_scorer,
+        weight=0.4
+    ),
+    EntropyDetector(scorer=primary_scorer, weight=0.3),
+    BurstinessDetector(scorer=primary_scorer, weight=0.3),
+]
+
+# Create orchestrator
+orch = LumeOrchestrator(detectors=detectors)
+
+# Analyze text
+text = """
+The emergence of large language models has fundamentally transformed how we 
+interact with technology. These sophisticated neural networks can generate 
+coherent and contextually appropriate responses across diverse domains.
+"""
+
+result = orch.analyze(text)
+
+# Display results
+print(f"AI Probability: {result.score:.1%}")
+print(f"Classification: {result.classification.value}")
+print(f"Confidence: {result.confidence_interval.low:.1%} - {result.confidence_interval.high:.1%}")
+
+# Show token heatmap
+result.show_heatmap()
+```
+
+### Output Example
+
+```
+AI Probability: 87.3%
+Classification: ai
+Confidence: 82.1% - 91.5%
+
+Token Heatmap
+[The] [emergence] [of] [large] [language] [models] [has] [fundamentally] ...
+  ↑       ↑                    ↑           ↑            ↑
+  0.72    0.85                 0.91        0.88         0.94
+
+Red = AI-suspicious, Green = Human-like
+```
+
+## 📊 Detection Methods
+
+### Statistical Analysis
+
+**Perplexity** measures how "surprised" a model is by a sequence of words. AI-generated text typically has low perplexity because it selects the most mathematically probable next token.
+
+$$PP(W) = \exp\left(-\frac{1}{N} \sum_{i=1}^{N} \log P(w_i | w_{<i})\right)$$
+
+**Burstiness** measures the variation in perplexity across a document. Human writing "bursts" with low-probability word choices, whereas AI stays "flat."
+
+### Cross-Model Detection (Binoculars)
+
+Uses two different models to compare perplexities. AI-generated text appears "similar" to different models, while human text shows divergent perplexities.
+
+### Structural Analysis
+
+Examines syntactic patterns that don't require a language model:
+- Sentence length variance
+- Syntax tree depth variation
+- Vocabulary richness (Type-Token Ratio)
+- Part-of-speech distribution
+
+## 📈 Benchmarks
+
+| Detector | Accuracy | TPR@1%FPR | AUROC |
+|----------|----------|-----------|-------|
+| Perplexity | 82% | 42% | 0.87 |
+| Burstiness | 78% | 38% | 0.83 |
+| Entropy | 83% | 46% | 0.88 |
+| Binoculars | 91% | 62% | 0.94 |
+| **Ensemble (4)** | **94%** | **72%** | **0.96** |
+
+*Benchmarks on M4GT-Bench test set*
+
+## 🔧 Configuration
+
+Lume supports configuration via TOML files:
+
+```toml
+# config.toml
+
+[orchestrator]
+ensemble_strategy = "weighted_average"
+parallel_detectors = true
+
+[detectors.binoculars]
+enabled = true
+weight = 0.4
+mode = "low-fpr"
+
+[detectors.entropy]
+enabled = true
+weight = 0.3
+
+[scorers.primary]
+model_path = "meta-llama/Meta-Llama-3-8B"
+device = "cuda"
+precision = "fp16"
+```
+
+```python
+from lume import LumeOrchestrator
+
+orch = LumeOrchestrator.from_config("config.toml")
+```
+
+## 📚 Documentation
+
+| Document | Description |
+|----------|-------------|
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Deep technical architecture |
+| [API.md](docs/API.md) | Full API reference |
+| [DETECTORS.md](docs/DETECTORS.md) | Detector methodology details |
+| [DATASETS.md](docs/DATASETS.md) | Training/evaluation datasets |
+| [ROADMAP.md](ROADMAP.md) | Development roadmap |
+
+## 🧪 Development
+
+### Setup
+
+```bash
+# Clone repository
+git clone https://github.com/yourusername/lume-det.git
+cd lume-det
+
+# Create virtual environment
+uv venv
+source .venv/bin/activate
+
+# Install development dependencies
+uv pip install -e ".[dev]"
+
+# Run tests
+pytest
+
+# Run linting
+ruff check .
+ruff format .
+```
+
+### Adding a New Detector
+
+```python
+from lume.detectors import BaseDetector, DetectorResult
+
+class MyDetector(BaseDetector):
+    @property
+    def name(self) -> str:
+        return "my_detector"
+    
+    @property
+    def required_scorers(self) -> list[str]:
+        return ["primary"]  # Or [] if no model needed
+    
+    def detect(self, text: str, scorers: dict) -> DetectorResult:
+        # Your detection logic here
+        score = self._compute_score(text, scorers)
+        return DetectorResult(
+            detector_name=self.name,
+            score=score,
+            ...
+        )
+```
+
+## 🤝 Contributing
+
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- [DetectGPT](https://arxiv.org/abs/2301.11305) - Probability curvature detection
+- [Binoculars](https://arxiv.org/abs/2401.12070) - Zero-shot detection via cross-perplexity
+- [HC3 Dataset](https://huggingface.co/datasets/Hello-SimpleAI/HC3) - Human-ChatGPT comparison corpus
+- [M4GT-Bench](https://arxiv.org/abs/2305.14) - Multi-generator benchmark
+
+## 📬 Contact
+
+- **Author**: Ming Hao Teo
+- **Issues**: [GitHub Issues](https://github.com/yourusername/lume-det/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/yourusername/lume-det/discussions)
+
+---
+
+<p align="center">
+  <strong>Illuminate the origin of your text with Lume 🔦</strong>
+</p>

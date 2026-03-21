@@ -5,6 +5,7 @@ from lume.detectors.structural import StructuralDetector
 from lume.orchestrator import LumeOrchestrator
 from lume.schemas import Classification
 
+
 def test_orchestrator_initialization():
     scorer = LocalTransformerScorer("gpt2", device="cpu")
     detectors = [
@@ -13,6 +14,7 @@ def test_orchestrator_initialization():
     ]
     orch = LumeOrchestrator(detectors, {"primary": scorer})
     assert len(orch.detectors) == 2
+
 
 def test_orchestrator_analyze():
     scorer = LocalTransformerScorer("gpt2", device="cpu")
@@ -25,9 +27,14 @@ def test_orchestrator_analyze():
     result = orch.analyze("This is a test text for analysis.")
 
     assert 0 <= result.score <= 1
-    assert result.classification in [Classification.HUMAN, Classification.AI, Classification.UNCERTAIN]
+    assert result.classification in [
+        Classification.HUMAN,
+        Classification.AI,
+        Classification.UNCERTAIN,
+    ]
     assert len(result.detector_results) == 2
     assert result.processing_time_ms > 0
+
 
 def test_orchestrator_classification_thresholds():
     scorer = LocalTransformerScorer("gpt2", device="cpu")
@@ -38,8 +45,17 @@ def test_orchestrator_classification_thresholds():
     result1 = orch.analyze("a" * 100)  # Repetitive (AI-like)
     result2 = orch.analyze("The quick brown fox jumps over the lazy dog.")
 
-    assert result1.classification in [Classification.HUMAN, Classification.AI, Classification.UNCERTAIN]
-    assert result2.classification in [Classification.HUMAN, Classification.AI, Classification.UNCERTAIN]
+    assert result1.classification in [
+        Classification.HUMAN,
+        Classification.AI,
+        Classification.UNCERTAIN,
+    ]
+    assert result2.classification in [
+        Classification.HUMAN,
+        Classification.AI,
+        Classification.UNCERTAIN,
+    ]
+
 
 def test_orchestrator_weighted_ensemble():
     scorer = LocalTransformerScorer("gpt2", device="cpu")
@@ -52,6 +68,7 @@ def test_orchestrator_weighted_ensemble():
     result = orch.analyze("Test text here.")
     # Score should be weighted average
     assert 0 <= result.score <= 1
+
 
 def test_orchestrator_parallel_execution():
     scorer = LocalTransformerScorer("gpt2", device="cpu")

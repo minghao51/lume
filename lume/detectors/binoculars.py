@@ -12,6 +12,7 @@ SIGMOID_STEEPNESS = 10.0
 # In future, this could be dynamic based on how extreme the ratio is
 DEFAULT_CONFIDENCE = 0.8
 
+
 class BinocularsDetector(BaseDetector):
     def __init__(
         self,

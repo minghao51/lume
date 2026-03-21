@@ -1,5 +1,6 @@
 # lume/config.py
 import sys
+
 if sys.version_info < (3, 11):
     import tomli as tomllib
 else:
@@ -11,6 +12,7 @@ from lume.detectors.binoculars import BinocularsDetector
 from lume.detectors.entropy import EntropyDetector
 from lume.detectors.structural import StructuralDetector
 from typing import Any
+
 
 def load_config(config_path: str | None = None) -> dict[str, Any]:
     """Load config from file, merge with defaults."""
@@ -27,6 +29,7 @@ def load_config(config_path: str | None = None) -> dict[str, Any]:
 
     return default_config
 
+
 def _deep_merge(base: dict, override: dict) -> dict:
     """Deep merge two dicts."""
     result = base.copy()
@@ -36,6 +39,7 @@ def _deep_merge(base: dict, override: dict) -> dict:
         else:
             result[key] = value
     return result
+
 
 def create_scorers_from_config(config: dict[str, Any]) -> dict[str, LocalTransformerScorer]:
     """Instantiate scorers from config."""
@@ -48,6 +52,7 @@ def create_scorers_from_config(config: dict[str, Any]) -> dict[str, LocalTransfo
         )
     return scorers
 
+
 def create_detectors_from_config(
     config: dict[str, Any],
     scorers: dict[str, LocalTransformerScorer],
@@ -56,21 +61,27 @@ def create_detectors_from_config(
     detectors = []
 
     if config["detectors"]["binoculars"]["enabled"]:
-        detectors.append(BinocularsDetector(
-            primary_scorer=scorers["primary"],
-            observer_scorer=scorers["observer"],
-            weight=config["detectors"]["binoculars"]["weight"],
-        ))
+        detectors.append(
+            BinocularsDetector(
+                primary_scorer=scorers["primary"],
+                observer_scorer=scorers["observer"],
+                weight=config["detectors"]["binoculars"]["weight"],
+            )
+        )
 
     if config["detectors"]["entropy"]["enabled"]:
-        detectors.append(EntropyDetector(
-            scorer=scorers["primary"],
-            weight=config["detectors"]["entropy"]["weight"],
-        ))
+        detectors.append(
+            EntropyDetector(
+                scorer=scorers["primary"],
+                weight=config["detectors"]["entropy"]["weight"],
+            )
+        )
 
     if config["detectors"]["structural"]["enabled"]:
-        detectors.append(StructuralDetector(
-            weight=config["detectors"]["structural"]["weight"],
-        ))
+        detectors.append(
+            StructuralDetector(
+                weight=config["detectors"]["structural"]["weight"],
+            )
+        )
 
     return detectors

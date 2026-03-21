@@ -5,6 +5,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from lume.base import BaseScorer
 from lume.schemas import TokenLogProbs
 
+
 class LocalTransformerScorer(BaseScorer):
     def __init__(
         self,

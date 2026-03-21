@@ -2,6 +2,7 @@
 from abc import ABC, abstractmethod
 from lume.schemas import TokenLogProbs, DetectorResult
 
+
 class BaseScorer(ABC):
     @property
     @abstractmethod
@@ -15,6 +16,7 @@ class BaseScorer(ABC):
     @abstractmethod
     def compute_perplexity(self, text: str) -> float:
         pass
+
 
 class BaseDetector(ABC):
     @property

@@ -5,12 +5,14 @@ from lume.detectors.binoculars import BinocularsDetector
 from lume.detectors.entropy import EntropyDetector
 from lume.detectors.structural import StructuralDetector
 
+
 def test_load_default_config():
     config = load_config()
     assert "orchestrator" in config
     assert "scorers" in config
     assert "detectors" in config
     assert config["detectors"]["binoculars"]["enabled"] is True
+
 
 def test_create_scorers_from_config():
     config = {
@@ -24,7 +26,7 @@ def test_create_scorers_from_config():
                 "model_path": "gpt2",
                 "device": "cpu",
                 "precision": "fp32",
-            }
+            },
         }
     }
     scorers = create_scorers_from_config(config)
@@ -32,6 +34,7 @@ def test_create_scorers_from_config():
     assert "primary" in scorers
     assert "observer" in scorers
     assert isinstance(scorers["primary"], LocalTransformerScorer)
+
 
 def test_create_detectors_from_config():
     config = {
@@ -47,7 +50,7 @@ def test_create_detectors_from_config():
             "structural": {
                 "enabled": True,
                 "weight": 0.25,
-            }
+            },
         }
     }
     scorers = {"primary": None, "observer": None}  # Mock scorers

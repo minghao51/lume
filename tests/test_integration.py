@@ -1,12 +1,11 @@
 # tests/test_integration.py
 from lume import LumeOrchestrator, Classification
 
+
 def test_full_pipeline_with_config():
     """Test complete pipeline using config."""
     # Note: This test uses gpt2 for speed, not production models
     # In production, users would use larger models
-    orchestrator = LumeOrchestrator.from_config()  # Uses default.toml
-
     # For testing, override with gpt2 to avoid long downloads
     from lume.scorers.transformer import LocalTransformerScorer
     from lume.detectors.entropy import EntropyDetector
@@ -30,7 +29,11 @@ def test_full_pipeline_with_config():
 
     # Validate result structure
     assert 0 <= result.score <= 1
-    assert result.classification in [Classification.HUMAN, Classification.AI, Classification.UNCERTAIN]
+    assert result.classification in [
+        Classification.HUMAN,
+        Classification.AI,
+        Classification.UNCERTAIN,
+    ]
     assert result.confidence_interval.low <= result.score <= result.confidence_interval.high
     assert len(result.detector_results) == 2
     assert result.processing_time_ms > 0
@@ -40,6 +43,7 @@ def test_full_pipeline_with_config():
         assert 0 <= dr.score <= 1
         assert dr.detector_name in ["entropy", "structural"]
         assert dr.confidence > 0
+
 
 def test_manual_instantiation():
     """Test manual component instantiation."""
@@ -60,9 +64,7 @@ def test_manual_instantiation():
 
     # Create orchestrator
     orch = LumeOrchestrator(
-        detectors=detectors,
-        scorers={"primary": primary, "observer": observer},
-        parallel=False
+        detectors=detectors, scorers={"primary": primary, "observer": observer}, parallel=False
     )
 
     result = orch.analyze("This is a test of the manual instantiation path.")

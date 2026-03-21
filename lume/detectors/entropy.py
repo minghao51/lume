@@ -3,6 +3,7 @@ import numpy as np
 from lume.base import BaseDetector, BaseScorer
 from lume.schemas import DetectorResult
 
+
 class EntropyDetector(BaseDetector):
     def __init__(self, scorer: BaseScorer, weight: float = 0.35):
         self._scorer = scorer

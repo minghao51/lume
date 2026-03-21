@@ -3,8 +3,15 @@ import time
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from lume.base import BaseDetector, BaseScorer
-from lume.schemas import LumeResult, Classification, ConfidenceInterval, DetectorResult, TokenLogProbs
+from lume.schemas import (
+    LumeResult,
+    Classification,
+    ConfidenceInterval,
+    DetectorResult,
+    TokenLogProbs,
+)
 from lume.config import load_config, create_scorers_from_config, create_detectors_from_config
+
 
 class LumeOrchestrator:
     HUMAN_THRESHOLD = 0.3
@@ -23,7 +30,9 @@ class LumeOrchestrator:
         self.parallel = parallel
 
     @classmethod
-    def from_config(cls, config_path: str | None = None, parallel: bool = True) -> "LumeOrchestrator":
+    def from_config(
+        cls, config_path: str | None = None, parallel: bool = True
+    ) -> "LumeOrchestrator":
         config = load_config(config_path)
         scorers = create_scorers_from_config(config)
         detectors = create_detectors_from_config(config, scorers)
@@ -71,10 +80,7 @@ class LumeOrchestrator:
     def _run_detectors(self, text: str) -> list[DetectorResult]:
         if self.parallel and len(self.detectors) > 1:
             with ThreadPoolExecutor(max_workers=len(self.detectors)) as executor:
-                futures = [
-                    executor.submit(d.detect, text, self.scorers)
-                    for d in self.detectors
-                ]
+                futures = [executor.submit(d.detect, text, self.scorers) for d in self.detectors]
                 return [f.result() for f in futures]
         else:
             return [d.detect(text, self.scorers) for d in self.detectors]

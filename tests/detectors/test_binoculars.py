@@ -2,6 +2,7 @@
 from lume.scorers.transformer import LocalTransformerScorer
 from lume.detectors.binoculars import BinocularsDetector
 
+
 def test_binoculars_detector_properties():
     primary = LocalTransformerScorer("gpt2", device="cpu")
     observer = LocalTransformerScorer("gpt2", device="cpu")  # Same model for test
@@ -10,6 +11,7 @@ def test_binoculars_detector_properties():
     assert detector.name == "binoculars"
     assert detector.required_scorers == ["primary", "observer"]
     assert detector.weight == 0.4
+
 
 def test_binoculars_detector_detect():
     primary = LocalTransformerScorer("gpt2", device="cpu")

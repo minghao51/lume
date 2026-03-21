@@ -4,6 +4,7 @@ import numpy as np
 from lume.base import BaseDetector, BaseScorer
 from lume.schemas import DetectorResult
 
+
 class StructuralDetector(BaseDetector):
     def __init__(self, weight: float = 0.25):
         self._weight = weight
@@ -22,7 +23,7 @@ class StructuralDetector(BaseDetector):
 
     def detect(self, text: str, scorers: dict[str, BaseScorer]) -> DetectorResult:
         # Split into sentences
-        sentences = [s.strip() for s in re.split(r'[.!?]+', text) if s.strip()]
+        sentences = [s.strip() for s in re.split(r"[.!?]+", text) if s.strip()]
         sentence_count = len(sentences)
 
         if sentence_count == 0:
@@ -52,7 +53,7 @@ class StructuralDetector(BaseDetector):
         ttr_score = ttr  # Already 0-1
 
         # Combine (higher = more human-like)
-        human_score = (variance_score * 0.6 + ttr_score * 0.4)
+        human_score = variance_score * 0.6 + ttr_score * 0.4
 
         # Invert for AI score
         ai_score = 1.0 - human_score

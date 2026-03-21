@@ -3,10 +3,12 @@ from enum import Enum
 from pydantic import BaseModel
 from typing import Any
 
+
 class TokenLogProbs(BaseModel):
     token: str
     log_prob: float
     position: int
+
 
 class DetectorResult(BaseModel):
     detector_name: str
@@ -16,14 +18,17 @@ class DetectorResult(BaseModel):
     explanation: str | None = None
     token_heatmap: list[TokenLogProbs] | None = None
 
+
 class Classification(Enum):
     HUMAN = "human"
     AI = "ai"
     UNCERTAIN = "uncertain"
 
+
 class ConfidenceInterval(BaseModel):
     low: float
     high: float
+
 
 class LumeResult(BaseModel):
     score: float  # 0-1
