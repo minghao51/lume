@@ -27,7 +27,19 @@ def test_create_scorers_from_config():
                 "device": "cpu",
                 "precision": "fp32",
             },
-        }
+        },
+        "detectors": {
+            "binoculars": {
+                "enabled": True,
+                "weight": 0.4,
+                "primary_scorer": "primary",
+                "observer_scorer": "observer",
+            },
+            "entropy": {
+                "enabled": True,
+                "weight": 0.3,
+            },
+        },
     }
     scorers = create_scorers_from_config(config)
 
@@ -53,7 +65,13 @@ def test_create_detectors_from_config():
             },
         }
     }
-    scorers = {"primary": None, "observer": None}  # Mock scorers
+    # Create mock scorers for testing
+    from unittest.mock import Mock
+
+    scorers = {
+        "primary": Mock(spec=LocalTransformerScorer),
+        "observer": Mock(spec=LocalTransformerScorer),
+    }
 
     detectors = create_detectors_from_config(config, scorers)
 

@@ -77,18 +77,58 @@ pip install lume-det
 
 ```python
 from lume import LumeOrchestrator
+
+# Load from config (recommended)
+orch = LumeOrchestrator.from_config("default.toml")
+
+# Analyze text
+text = """
+The emergence of large language models has fundamentally transformed how we
+interact with technology. These sophisticated neural networks can generate
+coherent and contextually appropriate responses across diverse domains.
+"""
+
+result = orch.analyze(text)
+
+# Display results
+print(f"AI Probability: {result.score:.1%}")
+print(f"Classification: {result.classification.value}")
+print(f"Confidence: {result.confidence_interval.low:.1%} - {result.confidence_interval.high:.1%}")
+```
+
+### Fast Testing (Minimal Config)
+
+For quick testing or CI/CD without downloading large models:
+
+```python
+from lume import LumeOrchestrator
+
+# Uses SmolLM2-135M (500MB) + gpt2 (124MB) = ~625MB total
+orch = LumeOrchestrator.from_config("minimal.toml")
+
+result = orch.analyze("This is a test sentence.")
+```
+
+**Available configurations:**
+- `minimal.toml` - Fast testing (~625MB models)
+- `default.toml` - Production use (~4.5GB models)
+
+### Manual Configuration
+
+```python
+from lume import LumeOrchestrator
 from lume.detectors import BinocularsDetector, EntropyDetector
 from lume.scorers import LocalTransformerScorer
 
 # Initialize scorers
 primary_scorer = LocalTransformerScorer(
-    model_path="meta-llama/Meta-Llama-3-8B",
+    model_path="Qwen/Qwen3.5-2B",
     device="cuda",
     precision="fp16"
 )
 
 observer_scorer = LocalTransformerScorer(
-    model_path="mistralai/Mistral-7B-Instruct-v0.3",
+    model_path="HuggingFaceTB/SmolLM2-135M-Instruct",
     device="cuda",
     precision="fp16"
 )
@@ -101,7 +141,7 @@ detectors = [
         weight=0.4
     ),
     EntropyDetector(scorer=primary_scorer, weight=0.3),
-    BurstinessDetector(scorer=primary_scorer, weight=0.3),
+    StructuralDetector(weight=0.3),
 ]
 
 # Create orchestrator

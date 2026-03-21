@@ -1,0 +1,111 @@
+# Lume Minimal Configuration
+# =========================
+# This configuration uses the smallest models for fast testing and CI/CD.
+# Total download: ~625MB (SmolLM2-135M: 500MB + gpt2: 124MB)
+#
+# Usage:
+#   from lume import LumeOrchestrator
+#   orch = LumeOrchestrator.from_config("minimal.toml")
+
+# -----------------------------------------------------------------------------
+# Orchestrator Settings
+# -----------------------------------------------------------------------------
+[orchestrator]
+ensemble_strategy = "weighted_average"
+parallel_detectors = true
+max_workers = 0
+timeout_seconds = 60.0  # Shorter timeout for testing
+min_text_length = 10
+default_device = "auto"
+cache_dir = ""
+log_level = "WARNING"  # Less verbose for testing
+rich_output = false
+
+
+# -----------------------------------------------------------------------------
+# Scorers Configuration (Minimal Models)
+# -----------------------------------------------------------------------------
+
+# Primary scorer (main model for detection)
+[scorers.primary]
+model_path = "HuggingFaceTB/SmolLM2-135M-Instruct"
+device = "cpu"  # Force CPU for consistent testing
+precision = "fp32"  # Use FP32 for CPU compatibility
+max_length = 2048  # Shorter context for speed
+weight = 1.0
+
+# Observer scorer (for Binoculars detector)
+# Using gpt2 for fast testing (124MB download)
+# WARNING: gpt2 is NOT for production - only for unit testing
+[scorers.observer]
+model_path = "gpt2"
+device = "cpu"
+precision = "fp32"
+max_length = 1024
+weight = 1.0
+
+
+# -----------------------------------------------------------------------------
+# Detectors Configuration (All Enabled)
+# -----------------------------------------------------------------------------
+
+[detectors.binoculars]
+enabled = true
+weight = 0.35
+min_text_length = 50
+primary_scorer = "primary"
+observer_scorer = "observer"
+mode = "low-fpr"
+
+[detectors.entropy]
+enabled = true
+weight = 0.30
+min_text_length = 10
+
+[detectors.structural]
+enabled = true
+weight = 0.35
+min_text_length = 10
+features = [
+    "sentence_length_variance",
+    "vocabulary_richness",
+]
+sentence_tokenizer = "simple"
+
+
+# -----------------------------------------------------------------------------
+# Analysis Settings (Minimal Output)
+# -----------------------------------------------------------------------------
+[analysis]
+return_heatmap = false
+return_sentence_analysis = false
+return_paragraph_analysis = false
+return_explanation = false
+
+
+# -----------------------------------------------------------------------------
+# Output Settings
+# -----------------------------------------------------------------------------
+[output]
+default_format = "dict"
+include_raw_outputs = false
+include_timing = false
+include_metadata = false
+pretty_print = false
+
+
+# -----------------------------------------------------------------------------
+# Caching Settings (Disabled for Testing)
+# -----------------------------------------------------------------------------
+[caching]
+enabled = false
+
+
+# -----------------------------------------------------------------------------
+# Performance Settings
+# -----------------------------------------------------------------------------
+[performance]
+batch_size = 1
+max_concurrent = 1
+prefetch = false
+mixed_precision = false
