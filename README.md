@@ -88,7 +88,7 @@ primary_scorer = LocalTransformerScorer(
 )
 
 observer_scorer = LocalTransformerScorer(
-    model_path="mistralai/Mistral-7B-v0.1",
+    model_path="mistralai/Mistral-7B-Instruct-v0.3",
     device="cuda",
     precision="fp16"
 )
@@ -205,6 +205,35 @@ from lume import LumeOrchestrator
 
 orch = LumeOrchestrator.from_config("config.toml")
 ```
+
+## 🤖 Model Recommendations
+
+**For Production Use:**
+
+We recommend modern, open-source models that accurately represent current AI-generated text:
+
+| Model | Parameters | Use Case | HuggingFace ID |
+|-------|-----------|----------|-----------------|
+| **Llama 3.1/3.2** | 8B | Best overall performance | `meta-llama/Llama-3.1-8B` or `Llama-3.2-8B` |
+| **Mistral 7B** | 7B | Fast, efficient | `mistralai/Mistral-7B-Instruct-v0.3` |
+| **Qwen2.5** | 7B | Great for non-English | `Qwen/Qwen2.5-7B-Instruct` |
+| **Phi-3-mini** | 3.8B | Lightweight, fast | `microsoft/Phi-3-mini-4k-instruct` |
+
+**For Testing/Development:**
+
+- `gpt2` - Small (~124M params), fast download, good for unit tests
+- Only used in examples for speed - not recommended for production detection
+
+**Why Modern Models Matter:**
+
+AI text detection relies on comparing text statistics against what modern LLMs generate. Older models like gpt2 (2019) don't produce text similar to GPT-4, Claude, or modern LLMs, leading to poor detection accuracy. Always use models from 2023+ for production use.
+
+**Model Selection Tips:**
+
+1. **Use different model families** for BinocularsDetector (e.g., Llama + Mistral)
+2. **Match your use case** - detect text similar to what your users might generate
+3. **Consider resource constraints** - smaller models work well for many cases
+4. **Keep models updated** - newer models better represent current AI capabilities
 
 ## 📚 Documentation
 
