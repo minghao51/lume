@@ -3,9 +3,14 @@ import time
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from lume.base import BaseDetector, BaseScorer
-from lume.schemas import LumeResult, Classification, ConfidenceInterval, DetectorResult
+from lume.schemas import LumeResult, Classification, ConfidenceInterval, DetectorResult, TokenLogProbs
 
 class LumeOrchestrator:
+    HUMAN_THRESHOLD = 0.3
+    AI_THRESHOLD = 0.7
+    CONFIDENCE_INTERVAL_MARGIN = 1.96
+    SINGLE_DETECTOR_MARGIN = 0.1
+
     def __init__(
         self,
         detectors: list[BaseDetector],
@@ -78,9 +83,9 @@ class LumeOrchestrator:
         return weighted_sum / total_weight
 
     def _classify(self, score: float) -> Classification:
-        if score < 0.3:
+        if score < self.HUMAN_THRESHOLD:
             return Classification.HUMAN
-        elif score > 0.7:
+        elif score > self.AI_THRESHOLD:
             return Classification.AI
         else:
             return Classification.UNCERTAIN
@@ -91,7 +96,7 @@ class LumeOrchestrator:
 
         scores = [r.score for r in results]
         if len(scores) == 1:
-            margin = 0.1
+            margin = self.SINGLE_DETECTOR_MARGIN
             return ConfidenceInterval(
                 low=max(0, scores[0] - margin),
                 high=min(1, scores[0] + margin),
@@ -99,14 +104,14 @@ class LumeOrchestrator:
 
         std = np.std(scores)
         mean = np.mean(scores)
-        margin = std * 1.96  # 95% CI
+        margin = std * self.CONFIDENCE_INTERVAL_MARGIN  # 95% CI
 
         return ConfidenceInterval(
             low=max(0, mean - margin),
             high=min(1, mean + margin),
         )
 
-    def _merge_heatmaps(self, results: list[DetectorResult]) -> list | None:
+    def _merge_heatmaps(self, results: list[DetectorResult]) -> list[TokenLogProbs] | None:
         # Return first available heatmap
         for result in results:
             if result.token_heatmap:

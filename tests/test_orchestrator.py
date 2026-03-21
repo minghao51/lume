@@ -1,7 +1,5 @@
 # tests/test_orchestrator.py
-import time
 from lume.scorers.transformer import LocalTransformerScorer
-from lume.detectors.binoculars import BinocularsDetector
 from lume.detectors.entropy import EntropyDetector
 from lume.detectors.structural import StructuralDetector
 from lume.orchestrator import LumeOrchestrator
@@ -64,15 +62,11 @@ def test_orchestrator_parallel_execution():
 
     # Sequential
     orch_seq = LumeOrchestrator(detectors, {"primary": scorer}, parallel=False)
-    start = time.time()
     result_seq = orch_seq.analyze("Test text for parallel execution.")
-    time_seq = time.time() - start
 
     # Parallel
     orch_par = LumeOrchestrator(detectors, {"primary": scorer}, parallel=True)
-    start = time.time()
     result_par = orch_par.analyze("Test text for parallel execution.")
-    time_par = time.time() - start
 
     # Results should be similar
     assert abs(result_seq.score - result_par.score) < 0.01
