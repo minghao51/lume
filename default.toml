@@ -86,6 +86,27 @@ max_length = 8192
 weight = 1.0
 
 
+# Ultra-small scorer configuration (for edge/mobile devices)
+# Use for on-device AI, Raspberry Pi, or resource-constrained environments
+# These models (0.5B-1B) require only 1-2GB RAM but still provide good detection
+[scorers.ultra_small]
+model_path = "Qwen/Qwen2.5-0.5B-Instruct"  # or "Qwen/Qwen3-0.6B" for latest 2026
+device = "auto"
+precision = "fp16"
+max_length = 4096
+weight = 1.0
+
+
+# Small scorer configuration (balanced performance/resources)
+# Recommended for most use cases - excellent performance with 4-8GB VRAM
+[scorers.small]
+model_path = "Qwen/Qwen2.5-3B-Instruct"  # or "microsoft/Phi-3.5-mini-instruct"
+device = "auto"
+precision = "fp16"
+max_length = 8192
+weight = 1.0
+
+
 # Quantized scorer configuration (for memory-constrained environments)
 [scorers.quantized]
 # Path to GGUF model file

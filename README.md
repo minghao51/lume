@@ -208,32 +208,69 @@ orch = LumeOrchestrator.from_config("config.toml")
 
 ## 🤖 Model Recommendations
 
-**For Production Use:**
+**Ultra-Small Models (0.5B - 1B) - Edge AI & Mobile**
 
-We recommend modern, open-source models that accurately represent current AI-generated text:
+Perfect for on-device AI, Raspberry Pi, and resource-constrained environments:
 
-| Model | Parameters | Use Case | HuggingFace ID |
-|-------|-----------|----------|-----------------|
-| **Llama 3.1/3.2** | 8B | Best overall performance | `meta-llama/Llama-3.1-8B` or `Llama-3.2-8B` |
-| **Mistral 7B** | 7B | Fast, efficient | `mistralai/Mistral-7B-Instruct-v0.3` |
-| **Qwen2.5** | 7B | Great for non-English | `Qwen/Qwen2.5-7B-Instruct` |
-| **Phi-3-mini** | 3.8B | Lightweight, fast | `microsoft/Phi-3-mini-4k-instruct` |
+| Model | Parameters | VRAM (4-bit) | Use Case | HuggingFace ID |
+|-------|-----------|--------------|----------|-----------------|
+| **Qwen 2.5-0.5B** | 0.5B | ~1GB | Best ultra-small performance | `Qwen/Qwen2.5-0.5B-Instruct` |
+| **Qwen 3-0.6B** | 0.6B | ~1.2GB | Latest 2026, exceptional quality | `Qwen/Qwen3-0.6B` |
+| **SmolLM2-135M** | 0.135B | ~400MB | Extreme edge (IoT, mobile) | `HuggingFaceTB/SmolLM2-135M-Instruct` |
+| **SmolLM2-360M** | 0.36B | ~800MB | Balanced efficiency/performance | `HuggingFaceTB/SmolLM2-360M-Instruct` |
+| **Llama 3.2-1B** | 1B | ~1GB | Meta's edge AI specialist | `meta-llama/Llama-3.2-1B-Instruct` |
 
-**For Testing/Development:**
+**Small Models (3B - 4B) - Best Balance**
 
-- `gpt2` - Small (~124M params), fast download, good for unit tests
-- Only used in examples for speed - not recommended for production detection
+Ideal for production use with excellent performance and reasonable resource requirements:
+
+| Model | Parameters | VRAM (4-bit) | Strengths | HuggingFace ID |
+|-------|-----------|--------------|----------|-----------------|
+| **Qwen 2.5-3B** | 3B | ~2GB | **Best coding/math**, MMLU 68% | `Qwen/Qwen2.5-3B-Instruct` |
+| **Phi-3.5-mini** | 3.8B | ~2.5GB | Windows integration, fast | `microsoft/Phi-3.5-mini-instruct` |
+| **Llama 3.2-3B** | 3B | ~2GB | 128K context, great reasoning | `meta-llama/Llama-3.2-3B-Instruct` |
+| **Gemma 2 2B** | 2B | ~1.5GB | Conversational AI specialist | `google/gemma-2-2b-it` |
+
+**Mid-Size Models (7B-8B) - Maximum Performance**
+
+For when resources aren't a constraint:
+
+| Model | Parameters | VRAM (4-bit) | Strengths | HuggingFace ID |
+|-------|-----------|--------------|----------|-----------------|
+| **Llama 3.1-8B** | 8B | ~5GB | State-of-the-art 2024 | `meta-llama/Llama-3.1-8B-Instruct` |
+| **Mistral 7B v0.3** | 7B | ~4.5GB | Fast, efficient, versatile | `mistralai/Mistral-7B-Instruct-v0.3` |
+| **Qwen 2.5-7B** | 7B | ~4.5GB | Multilingual, excellent coder | `Qwen/Qwen2.5-7B-Instruct` |
+
+**Quantized Models (GGUF Format)**
+
+For CPU inference or minimal VRAM:
+
+| Model | Format | Download Command |
+|-------|--------|------------------|
+| **Qwen 2.5-0.5B GGUF** | Q4_K_M | `huggingface-cli download Qwen/Qwen2.5-0.5B-Instruct-GGUF` |
+| **Phi-3.5-mini GGUF** | Q4_K_M | Search `bartowski/Phi-3.5-mini-instruct-GGUF` |
+| **Llama 3.2-3B GGUF** | Q4_K_M | Available via Ollama: `ollama run llama3.2:3b` |
+
+**Recommended Pairings for BinocularsDetector:**
+
+- **Primary**: `Qwen/Qwen2.5-3B-Instruct` (Alibaba)
+- **Observer**: `meta-llama/Llama-3.2-3B-Instruct` (Meta)
+- **Alternative**: `microsoft/Phi-3.5-mini-instruct` + `google/gemma-2-2b-it`
 
 **Why Modern Models Matter:**
 
-AI text detection relies on comparing text statistics against what modern LLMs generate. Older models like gpt2 (2019) don't produce text similar to GPT-4, Claude, or modern LLMs, leading to poor detection accuracy. Always use models from 2023+ for production use.
+AI text detection relies on comparing text statistics against what modern LLMs generate. Older models like gpt2 (2019) don't produce text similar to GPT-4, Claude, or modern LLMs, leading to poor detection accuracy. Always use models from **2024+** for production use.
 
-**Model Selection Tips:**
+**For Testing Only:**
 
-1. **Use different model families** for BinocularsDetector (e.g., Llama + Mistral)
-2. **Match your use case** - detect text similar to what your users might generate
-3. **Consider resource constraints** - smaller models work well for many cases
-4. **Keep models updated** - newer models better represent current AI capabilities
+- `gpt2` - Only for unit tests (fast download, small size)
+- ⚠️ **Not for production** - doesn't represent modern AI text patterns
+
+**Quick Start Recommendations:**
+
+- **Minimal resources** (4GB RAM): Use Qwen 2.5-0.5B or SmolLM2-360M
+- **Good balance** (8GB RAM): Use Qwen 2.5-3B or Phi-3.5-mini
+- **Best accuracy** (16GB+ RAM): Use Llama 3.1-8B or Mistral 7B v0.3
 
 ## 📚 Documentation
 
