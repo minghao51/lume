@@ -39,7 +39,7 @@ class EntropyDetector(BaseDetector):
 
         # Normalize: low avg_log_prob → high AI score
         # Typical range: 0.5 to 5.0
-        normalized = 1.0 - min(avg_log_prob / 5.0, 1.0)
+        normalized = 1.0 - min(float(avg_log_prob) / 5.0, 1.0)
 
         return DetectorResult(
             detector_name=self.name,

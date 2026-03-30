@@ -1,5 +1,6 @@
 # lume/orchestrator.py
 import time
+from collections.abc import Mapping, Sequence
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from lume.base import BaseDetector, BaseScorer
@@ -21,12 +22,12 @@ class LumeOrchestrator:
 
     def __init__(
         self,
-        detectors: list[BaseDetector],
-        scorers: dict[str, BaseScorer],
+        detectors: Sequence[BaseDetector],
+        scorers: Mapping[str, BaseScorer],
         parallel: bool = True,
     ):
-        self.detectors = detectors
-        self.scorers = scorers
+        self.detectors = list(detectors)
+        self.scorers = dict(scorers)
         self.parallel = parallel
 
     @classmethod
@@ -117,12 +118,12 @@ class LumeOrchestrator:
             )
 
         std = np.std(scores)
-        mean = np.mean(scores)
-        margin = std * self.CONFIDENCE_INTERVAL_MARGIN  # 95% CI
+        mean = float(np.mean(scores))
+        margin = float(std * self.CONFIDENCE_INTERVAL_MARGIN)  # 95% CI
 
         return ConfidenceInterval(
-            low=max(0, mean - margin),
-            high=min(1, mean + margin),
+            low=float(max(0.0, mean - margin)),
+            high=float(min(1.0, mean + margin)),
         )
 
     def _merge_heatmaps(self, results: list[DetectorResult]) -> list[TokenLogProbs] | None:

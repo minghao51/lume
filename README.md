@@ -333,11 +333,10 @@ The **Qwen 3.5** series, released February 2026, represents the state-of-the-art
 
 | Document | Description |
 |----------|-------------|
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Deep technical architecture |
-| [API.md](docs/API.md) | Full API reference |
-| [DETECTORS.md](docs/DETECTORS.md) | Detector methodology details |
-| [DATASETS.md](docs/DATASETS.md) | Training/evaluation datasets |
-| [ROADMAP.md](ROADMAP.md) | Development roadmap |
+| [Architecture](docs/architecture.md) | Deep technical architecture |
+| [Datasets](docs/datasets.md) | Training/evaluation datasets |
+| [Roadmap](docs/roadmap.md) | Development roadmap |
+| [Model Updates](docs/model-updates.md) | Model recommendations and updates |
 
 ## 🧪 Development
 
@@ -389,7 +388,7 @@ class MyDetector(BaseDetector):
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+We welcome contributions! Please feel free to open issues or submit pull requests.
 
 ## 📄 License
 

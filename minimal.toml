@@ -72,6 +72,15 @@ features = [
 ]
 sentence_tokenizer = "simple"
 
+# Disabled for minimal config (not needed for fast CI/CD)
+[detectors.perplexity]
+enabled = false
+weight = 0.25
+
+[detectors.burstiness]
+enabled = false
+weight = 0.20
+
 
 # -----------------------------------------------------------------------------
 # Analysis Settings (Minimal Output)

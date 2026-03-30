@@ -2,14 +2,28 @@
 """Tests for minimal configuration (fast testing, CI/CD)"""
 
 from lume import LumeOrchestrator
+from lume.config import load_config
 
 
 def test_minimal_config_loads():
     """Test that minimal.toml can be loaded without errors."""
     orch = LumeOrchestrator.from_config("minimal.toml")
     assert orch is not None
-    assert len(orch.detectors) == 3  # binoculars, entropy, structural
-    assert len(orch.scorers) == 2  # primary, observer
+
+    # Use config-based assertions instead of hard-coded counts
+    config = load_config("minimal.toml")
+    enabled_detectors = [
+        name for name, det_config in config["detectors"].items() if det_config.get("enabled", False)
+    ]
+    assert len(orch.detectors) == len(enabled_detectors)
+
+    # Verify detector names match
+    detector_names = {d.name for d in orch.detectors}
+    assert detector_names == set(enabled_detectors)
+
+    # Verify required scorers are present
+    assert "primary" in orch.scorers
+    assert "observer" in orch.scorers
 
 
 def test_minimal_config_analyze():
